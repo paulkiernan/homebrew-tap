@@ -52,12 +52,40 @@ jobs:
       HOMEBREW_NO_AUTO_UPDATE: "1"
       HOMEBREW_NO_INSTALL_CLEANUP: "1"
     steps:
+      - name: Upgrade from the previous public version
+        if: needs.update.outputs.published == 'true'
+        run: |
+          brew tap paulkiernan/tap
+          tap=$(brew --repo paulkiernan/tap)
+          cask=Casks/gibson-screensaver.rb
+          git -C "$tap" fetch --depth=1 origin "$GITHUB_SHA"
+          git -C "$tap" show "$GITHUB_SHA:$cask" > "$tap/$cask"
+          old=$(awk -F'"' '/^  version /{print $2}' "$tap/$cask")
+          brew install --cask paulkiernan/tap/gibson-screensaver
+          brew list --cask --versions gibson-screensaver | grep -F "gibson-screensaver $old"
+          git -C "$tap" restore -- "$cask"
+          new=$(awk -F'"' '/^  version /{print $2}' "$tap/$cask")
+          test "$old" != "$new"
+          brew upgrade --cask paulkiernan/tap/gibson-screensaver
+          saver="$HOME/Library/Screen Savers/Gibson.saver"
+          test "$(plutil -extract CFBundleShortVersionString raw "$saver/Contents/Info.plist")" = "$new"
+          codesign --verify --strict --all-architectures "$saver"
+          brew uninstall --cask paulkiernan/tap/gibson-screensaver
+          test ! -e "$saver"
+          brew untap paulkiernan/tap
       - name: Install the public cask on a clean Mac
         run: |
           brew install --cask paulkiernan/tap/gibson-screensaver
           saver="$HOME/Library/Screen Savers/Gibson.saver"
+          cask="$(brew --repo paulkiernan/tap)/Casks/gibson-screensaver.rb"
           codesign --verify --strict --all-architectures "$saver"
           version=$(plutil -extract CFBundleShortVersionString raw "$saver/Contents/Info.plist")
+          test "$version" = "$(awk -F'"' '/^  version /{print $2}' "$cask")"
           brew list --cask --versions gibson-screensaver | grep -F "gibson-screensaver $version"
+          if ! grep -q 'This release is ad-hoc signed' "$cask"; then
+            xcrun stapler validate "$saver"
+            codesign --verify -R=notarized --check-notarization "$saver"
+            if command -v gktool >/dev/null; then gktool scan "$saver"; fi
+          fi
           brew uninstall --cask paulkiernan/tap/gibson-screensaver
           test ! -e "$saver"
