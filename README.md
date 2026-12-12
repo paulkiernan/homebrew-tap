@@ -1,21 +1,30 @@
-# paulkiernan/homebrew-tap
+# The Gibson for macOS
 
-Homebrew tap for [gibson-screensaver](https://github.com/paulkiernan/gibson-screensaver),
-a flythrough of the Gibson tower city from the 1995 film `Hackers`.
+Install the [Gibson screen saver](https://github.com/paulkiernan/gibson-screensaver)
+on macOS 14 or later with Homebrew.
 
 ```sh
-brew tap paulkiernan/tap
-brew install --cask gibson-screensaver
+brew install --cask paulkiernan/tap/gibson-screensaver
 ```
 
-Then pick **The Gibson** in System Settings > Wallpaper > Screen Saver.
+The full name [trusts just this cask](https://docs.brew.sh/Tap-Trust).
+For an ad-hoc release such as 2.1.2, read the macOS instructions printed by
+Homebrew before selecting **The Gibson** in System Settings → Wallpaper → Screen Saver.
+Homebrew trust and Apple notarization are separate checks.
 
-## Why a tap and not homebrew/cask
+```sh
+brew upgrade --cask paulkiernan/tap/gibson-screensaver
+brew uninstall --cask paulkiernan/tap/gibson-screensaver
+```
 
-`homebrew/cask` requires a cask to pass Gatekeeper, which means Apple
-notarization, and the screen saver is ad-hoc signed because the project has no
-Apple Developer identity. A self-submission also has to clear Homebrew's
-notability thresholds (225 stars, or 90 forks, or 90 watchers).
+## Updating the cask
 
-This tap is not bound by that policy, so the cask can state the one-time
-quarantine step honestly instead of pretending it is unnecessary.
+[Update Gibson](https://github.com/paulkiernan/homebrew-tap/actions/workflows/update.yml)
+checks the latest stable release daily. Run it manually after a release for an
+immediate update or to resume after GitHub disables an inactive schedule.
+The job checks the download against the release checksums, verifies the bundle
+and updates the cask with this repository's GitHub token. Once a notarized
+release ships, it rejects a return to ad-hoc signing.
+
+To preview changes on a Mac, run `python3 scripts/update.py` and inspect
+`git diff`. The script itself never commits or pushes.
