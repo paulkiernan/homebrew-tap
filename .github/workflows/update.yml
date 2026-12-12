@@ -9,12 +9,16 @@ on:
     paths: [".github/workflows/update.yml", "scripts/*.py"]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency: update-gibson
 
 jobs:
   update:
+    permissions:
+      contents: write
+    outputs:
+      published: ${{ steps.publish.outputs.published }}
     if: github.repository == 'paulkiernan/homebrew-tap' && github.ref == 'refs/heads/main'
     runs-on: macos-15
     timeout-minutes: 10
@@ -24,6 +28,7 @@ jobs:
       - name: Verify the latest stable release
         run: python3 scripts/update.py
       - name: Publish a changed cask
+        id: publish
         run: |
           cask=Casks/gibson-screensaver.rb
           ruby -c "$cask"
@@ -35,3 +40,24 @@ jobs:
           git add "$cask"
           git commit -m "build: update gibson-screensaver to $version"
           git push origin HEAD:main
+          echo "published=true" >> "$GITHUB_OUTPUT"
+
+  install:
+    needs: update
+    if: github.event_name != 'schedule' || needs.update.outputs.published == 'true'
+    runs-on: macos-15
+    timeout-minutes: 10
+    env:
+      HOMEBREW_NO_ANALYTICS: "1"
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - name: Install the public cask on a clean Mac
+        run: |
+          brew install --cask paulkiernan/tap/gibson-screensaver
+          saver="$HOME/Library/Screen Savers/Gibson.saver"
+          codesign --verify --strict --all-architectures "$saver"
+          version=$(plutil -extract CFBundleShortVersionString raw "$saver/Contents/Info.plist")
+          brew list --cask --versions gibson-screensaver | grep -F "gibson-screensaver $version"
+          brew uninstall --cask paulkiernan/tap/gibson-screensaver
+          test ! -e "$saver"
