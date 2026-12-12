@@ -1,6 +1,6 @@
 cask "gibson-screensaver" do
-  version "2.1.2"
-  sha256 "c83281ca6b43cca4b009626eaa3b7b8d37427a84baa8a572232ad6b1314dfebc"
+  version "2.1.3"
+  sha256 "3724d155cbc27f9ef80a2fa31c50cd8e5608953a17dd5f1c1102d9987494e535"
 
   url "https://github.com/paulkiernan/gibson-screensaver/releases/download/#{version}/Gibson.saver.zip"
   name "The Gibson"
@@ -17,11 +17,6 @@ cask "gibson-screensaver" do
   ]
 
   caveats <<~EOS
-    This release is ad-hoc signed. macOS may silently block the screen saver.
-    If you trust this build, clear quarantine for this bundle only:
-
-      xattr -dr com.apple.quarantine "$HOME/Library/Screen Savers/Gibson.saver"
-
     Select "The Gibson" in System Settings > Wallpaper > Screen Saver.
   EOS
 end
