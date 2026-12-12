@@ -2,8 +2,7 @@ cask "gibson-screensaver" do
   version "2.1.2"
   sha256 "c83281ca6b43cca4b009626eaa3b7b8d37427a84baa8a572232ad6b1314dfebc"
 
-  url "https://github.com/paulkiernan/gibson-screensaver/releases/download/#{version}/Gibson.saver.zip",
-      verified: "github.com/paulkiernan/gibson-screensaver/"
+  url "https://github.com/paulkiernan/gibson-screensaver/releases/download/#{version}/Gibson.saver.zip"
   name "The Gibson"
   desc "Screen saver that flies through the Gibson tower city from Hackers"
   homepage "https://paulkiernan.github.io/gibson-screensaver/"
