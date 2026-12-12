@@ -15,6 +15,10 @@ UNSIGNED = "    This release is ad-hoc signed."
 
 
 def download(url):
+    # Hosted runners share unauthenticated API quotas. Use the job token
+    # for GitHub metadata only, never for the redirected asset downloads.
+    if url.startswith("https://api.github.com/") and os.environ.get("GH_TOKEN"):
+        return subprocess.check_output(["gh", "api", url], timeout=90)
     return subprocess.check_output(
         ["curl", "--proto", "=https", "-fsSL", "--retry", "3", "--max-time", "90", url]
     )
