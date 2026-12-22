@@ -20,7 +20,9 @@ jobs:
     outputs:
       published: ${{ steps.publish.outputs.published }}
     if: github.repository == 'paulkiernan/homebrew-tap' && github.ref == 'refs/heads/main'
-    runs-on: macos-15
+    # Intel on purpose: arm64 jobs (`macos-15`) kept being cancelled after 15
+    # minutes without ever getting a runner.
+    runs-on: macos-15-intel
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -47,7 +49,7 @@ jobs:
   install:
     needs: update
     if: github.event_name != 'schedule' || needs.update.outputs.published == 'true'
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 10
     env:
       HOMEBREW_NO_ANALYTICS: "1"
