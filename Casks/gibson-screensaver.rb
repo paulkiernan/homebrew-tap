@@ -1,6 +1,6 @@
 cask "gibson-screensaver" do
-  version "2.1.3"
-  sha256 "3724d155cbc27f9ef80a2fa31c50cd8e5608953a17dd5f1c1102d9987494e535"
+  version "3.0.0"
+  sha256 "b598cba3b22ea3d473dd0b73b6312967bcbc04fd3d480145c8fcb8f6a2551fe7"
 
   url "https://github.com/paulkiernan/gibson-screensaver/releases/download/#{version}/Gibson.saver.zip"
   name "The Gibson"
